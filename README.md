@@ -41,6 +41,3 @@ Rammstein
 
 SFX: 
 Fuego
-
-
-Repositorio: la estructura de tu proyecto siguiendo el ejemplo que vimos de la cueva. El repositorio debe incluir la información de los puntos anteriores en su archivo README.md; incluye las imágenes de tu storyboard en una carpeta dentro del repositorio llamada "storyboard".
