@@ -59,7 +59,7 @@ Herramienta: Claude (Anthropic).
 | 03/12 | Tipografías de Adobe Fonts (Kyrios y Gothiks) | Las variables de peso en `:root` y Space Mono para la interfaz | La itálica en la letra, porque Gothiks Light no la tiene |
 
 
-##Créditos
+## Créditos
 Korn - Blind del album *Korn* (1994) - https://youtu.be/SGK00Q7xx-s?si=vN_6bt90neoEskek
 © 1994 Immortal Records / Epic Records. Todos los derechos reservados. No es de licencia libre: se usa solo con fines educativos, en un proyecto escolar sin distribución comercial.
 
