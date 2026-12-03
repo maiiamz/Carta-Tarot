@@ -1,15 +1,11 @@
-// =====================================================================
-//  FUEGO — capa que cubre la pantalla (encima de la escena) + brasas
-//  Durante el concierto, avivar() lo hace crecer con tu racha de perfectos
-//  y estallido() le da un golpe de brillo en cada hito.
-// =====================================================================
+//---------------------------------------- FUEGO  ----------------------------------------
 import * as THREE from "three";
 import gsap from "gsap";
 import { FUEGO, CALOR } from "../config.js";
 import { VERTEX, FUEGO_FRAGMENT } from "./shaders.js";
 import { alRedimensionar } from "./base.js";
 
-// Material de fuego reutilizable (también lo usa el concierto)
+//------------- Material de fuego ----------------
 export function crearMaterialFuego({ orillas = 0, semilla = 0, aditivo = false } = {}) {
   return new THREE.ShaderMaterial({
     vertexShader: VERTEX,
@@ -62,7 +58,7 @@ export function crearFuego() {
   escena.add(new THREE.Points(geometria, materialBrasas));
 
 
-  // ---------------------------------------------------------------- calor (racha de perfectos)
+  // -------------------------- calor (racha de perfectos) --------------------------
   // nivelCalor: 0 = fuego normal del concierto, 1 = fuego al máximo
   let nivelCalor = 0;
   let calorSuave = 0;               // para que las brasas aceleren poco a poco
@@ -89,7 +85,7 @@ export function crearFuego() {
   }
 
 
-  // ---------------------------------------------------------------- cada cuadro
+  // --------------- cada cuadro -----------------
   function actualizar(dt, tiempo) {
     material.uniforms.uTiempo.value = tiempo;
 

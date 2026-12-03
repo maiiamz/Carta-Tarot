@@ -1,9 +1,10 @@
-//---------CONCIERTO — lo que aparece detrás del fuego (momento 3)--------
+//  CONCIERTO — lo que aparece detrás del fuego (momento 3)
 //  Escenario, luces, banda, instrumentos importados (.glb) y público
+
 import * as THREE from "three";
 import gsap from "gsap";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { COLORES, PUBLICO, CAMARA_SLAM, MODELOS } from "../config.js";
+import { COLORES, PUBLICO, CAMARA_SLAM, MODELOS, CALOR } from "../config.js";
 import { crearMaterialFuego } from "./fuego.js";
 import { dibujarPentagrama } from "./texturas.js";
 
@@ -17,11 +18,13 @@ export function crearConcierto(escena) {
   grupo.visible = false;                          // escondido hasta la transición
   escena.add(grupo);
 
-  // Cuánto empuja el slam (GSAP lo sube a 1 en cada golpe y baja a 0)
-  const estado = { empuje: 0 };
+  // Valores que anima GSAP (cada uno en su propio objeto para que no se pisen)
+  const estado = { empuje: 0 };                   // cuánto empuja el slam (1 en cada golpe → 0)
+  const chispa = { valor: 0 };                    // pirotecnia: 1 al disparar → 0
+  const calor = { nivel: 0 };                     // racha de perfectos: 0 normal → 1 máximo
 
 
-  // ================================================================ LUCES
+  // ------- Luces --------
   grupo.add(new THREE.HemisphereLight("#ff9a6a", "#0a0202", 0.6));
 
   // Focos del escenario: parpadean con el ritmo
@@ -30,7 +33,7 @@ export function crearConcierto(escena) {
     { x: 0,    color: "#ffd7b0" },
     { x: 3.5,  color: COLORES.naranja },
   ].map(({ x, color }) => {
-    const foco = new THREE.SpotLight(color, 0, 30, 0.5, 0.6, 1.2); //color, intensidad, distancia, ángulo, penumbra, decay
+    const foco = new THREE.SpotLight(color, 0, 30, 0.5, 0.6, 1.2);
     foco.position.set(x, 8, -6);
     foco.target.position.set(x * 0.7, 1, -9);
     grupo.add(foco, foco.target);
@@ -38,17 +41,17 @@ export function crearConcierto(escena) {
   });
 
   // Luz sobre el público
-  const luzPublico = new THREE.PointLight(COLORES.naranja, 14, 18, 1.3); //color, intensidad, distancia, decay
+  const luzPublico = new THREE.PointLight(COLORES.naranja, 14, 18, 1.3);
   luzPublico.position.set(0, 5, 1);
   grupo.add(luzPublico);
 
   // Contraluz de la banda
-  const contraluz = new THREE.PointLight(COLORES.rojo, 30, 14, 1.3); //color, intensidad, distancia, decay
+  const contraluz = new THREE.PointLight(COLORES.rojo, 30, 14, 1.3);
   contraluz.position.set(0, 4, -11);
   grupo.add(contraluz);
 
 
-  // ================================================================ ESCENARIO
+  // ------------ Escenario -------------
   const piso = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), material("#120605", { roughness: 1 }));
   piso.rotation.x = -Math.PI / 2;
   grupo.add(piso);
@@ -68,7 +71,7 @@ export function crearConcierto(escena) {
   const ctx = lienzo.getContext("2d");
   ctx.shadowColor = "#ff3a10";
   ctx.shadowBlur = 30;
-  dibujarPentagrama(ctx, 512, 512, 380, "#ff3a10", 14); //papel, x, y, radio, color, grosor
+  dibujarPentagrama(ctx, 512, 512, 380, "#ff3a10", 14);
   const pentagrama = new THREE.Mesh(
     new THREE.PlaneGeometry(7, 7),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lienzo), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
@@ -103,7 +106,7 @@ export function crearConcierto(escena) {
   });
 
 
-  // ================================================================ BANDA (músicos low-poly)
+  // ---------------- Banda (músicos) ----------------
   const materialPiel = material("#3a1a12");
   const materialRopa = material("#0e0909");
   const materialPelo = material("#060404");
@@ -152,9 +155,7 @@ export function crearConcierto(escena) {
   };
 
 
-  // ================================================================ INSTRUMENTOS (modelos .glb importados)
-  // Cada modelo de MODELOS se carga, se escala solo a "tamano" y se coloca.
-  // Si el archivo no existe, se usa el placeholder low-poly del mismo nombre.
+  // -------------- Instrumentos --------------
   const placeholders = {
     guitarra: () => crearPlaceholderCuerdas(materialGuitarra, 0.75),
     bajo: () => crearPlaceholderCuerdas(material("#2b0905", { metalness: 0.3, roughness: 0.4 }), 1.0),
@@ -244,8 +245,7 @@ export function crearConcierto(escena) {
   });
 
 
-  // ================================================================ PÚBLICO (instancing)
-  // Una sola geometría de cuerpo y una de cabeza, dibujadas muchas veces = rápido.
+  // ------------------- Público -------------------
   const geometriaCuerpo = new THREE.CylinderGeometry(0.2, 0.27, 1.15, 6);
   geometriaCuerpo.translate(0, 0.575, 0);
   const geometriaCabeza = new THREE.IcosahedronGeometry(0.16, 0);
@@ -290,35 +290,42 @@ export function crearConcierto(escena) {
   const ayudante = new THREE.Object3D();
 
 
-  // ================================================================ ACCIONES
+  // -------------- Acciones ---------------
   // El slam te empuja (se llama en cada acierto)
   function empujar() {
     gsap.fromTo(estado, { empuje: 1 }, { empuje: 0, duration: 0.7, ease: "power2.out", overwrite: true });
   }
 
-  // Pirotecnia: las columnas de fuego se disparan (combos)
+  // Pirotecnia: las columnas de fuego se disparan (combos e hitos de perfectos)
   function pirotecnia() {
-    columnas.forEach((plano) => {
-      gsap.fromTo(plano.material.uniforms.uAltura, { value: 1.05 }, { value: 0.3, duration: 1.6, ease: "power2.out", overwrite: true });
-    });
+    gsap.fromTo(chispa, { valor: 1 }, { valor: 0, duration: 1.6, ease: "power2.out", overwrite: true });
+  }
+
+  // Calor: la racha de perfectos sube las columnas y las luces (0 a 1)
+  function avivar(nivel, duracion = 0.6) {
+    gsap.to(calor, { nivel, duration: duracion, ease: nivel > 0 ? "power2.out" : "power2.inOut", overwrite: true });
   }
 
 
-  // ================================================================ CADA CUADRO
+  // ---------------- Cada Cuadro ------------------
   // pulso: 1 justo en el tiempo de la música y baja a 0 (lo calcula ritmo.js)
   function actualizar(dt, tiempo, { fase, pulso }, camara) {
     if (!grupo.visible) return;
 
-    // Luces con el ritmo
+    // Luces con el ritmo (y más fuertes con el calor)
+    const extraCalor = 1 + calor.nivel * 0.6;
     focos.forEach((foco, i) => {
-      foco.intensity = 40 * (0.25 + pulso * (i === 1 ? 0.8 : 1.3));
+      foco.intensity = 40 * (0.25 + pulso * (i === 1 ? 0.8 : 1.3)) * extraCalor;
     });
-    contraluz.intensity = 18 + pulso * 30;
-    pentagrama.material.opacity = 0.35 + pulso * 0.65;
+    contraluz.intensity = 18 + pulso * 30 + calor.nivel * 25;
+    pentagrama.material.opacity = Math.min(1, 0.35 + calor.nivel * 0.3 + pulso * 0.65);
 
-    // Fuego de las columnas
+    // Columnas de fuego: altura de reposo según el calor + disparo de la pirotecnia
+    const alturaReposo = gsap.utils.interpolate(0.3, CALOR.columnasAltura, calor.nivel);
     columnas.forEach((plano) => {
       plano.material.uniforms.uTiempo.value = tiempo;
+      plano.material.uniforms.uAltura.value = alturaReposo + chispa.valor * 0.75;
+      plano.material.uniforms.uIntensidad.value = 1 + calor.nivel * 0.6;
       plano.lookAt(camara.position.x, plano.position.y, camara.position.z);
     });
 
@@ -366,6 +373,7 @@ export function crearConcierto(escena) {
     actualizar,
     empujar,
     pirotecnia,
+    avivar,
     mostrar: () => { grupo.visible = true; },
   };
 }

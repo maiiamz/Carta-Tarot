@@ -1,12 +1,5 @@
-// =====================================================================
 //  TRANSICIÓN — Postal → Entrar → (scroll) quemar la carta → caer al concierto
-//
-//  1. Entrar: la postal se desvanece y aparece la pista "Haz scroll"
-//  2. Scroll: TÚ quemas la carta. El scroll mueve el progreso de una
-//     timeline de GSAP pausada (puedes ir y regresar)
-//  3. Cuando el fuego cubre toda la pantalla, sigue sola otra timeline:
-//     detrás del fuego aparece el concierto y la cámara cae en el slam
-// =====================================================================
+
 import gsap from "gsap";
 import { FUEGO, CAMARA_SLAM, ANIMACION, SCROLL } from "./config.js";
 
@@ -18,7 +11,7 @@ export function crearTransicion({ postal, pista, barra, carta, fuego, concierto,
   gsap.set(pista, { autoAlpha: 0 });
 
 
-  // ---------------------------------------------------------------- 2. LA QUEMA (la controla el scroll)
+  // -----------La quema------------
   // Timeline pausada: no corre sola, el scroll decide en qué punto está
   const quema = gsap.timeline({ paused: true });
   quema
@@ -34,7 +27,7 @@ export function crearTransicion({ postal, pista, barra, carta, fuego, concierto,
     .to(fuego.uniforms.uIntensidad, { value: 1.25, duration: ANIMACION.fuegoCubre.duracion, ease: "power2.in" }, "<");
 
 
-  // ---------------------------------------------------------------- 3. LA CAÍDA (automática)
+  // -----------La caída-------------
   function caer() {
     fase = "cayendo";
     gsap.to(pista, { autoAlpha: 0, duration: 0.4, ease: "power1.out" });
@@ -53,7 +46,7 @@ export function crearTransicion({ postal, pista, barra, carta, fuego, concierto,
   }
 
 
-  // ---------------------------------------------------------------- 1. ENTRAR
+  // -------------Entrar----------------
   function entrar() {
     if (fase !== "postal") return;
     fase = "quemando";
@@ -62,7 +55,7 @@ export function crearTransicion({ postal, pista, barra, carta, fuego, concierto,
   }
 
 
-  // ---------------------------------------------------------------- entradas: rueda, flechas y dedo
+  // --entradas: rueda, flechas y dedo--
   function avanzar(cantidad) {
     if (fase !== "quemando") return;
     objetivo = gsap.utils.clamp(0, 1, objetivo + cantidad);
@@ -96,7 +89,7 @@ export function crearTransicion({ postal, pista, barra, carta, fuego, concierto,
   window.addEventListener("touchend", () => { dedoY = null; });
 
 
-  // ---------------------------------------------------------------- cada cuadro
+  // --cada cuadro--
   function actualizar() {
     if (fase !== "quemando") return;
 

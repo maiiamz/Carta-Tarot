@@ -1,15 +1,9 @@
-// =====================================================================
-//  RITMO — el juego del slam
-//  Los golpes llegan al ritmo de la canción (RITMO.bpm en config.js).
-//  Presiona ESPACIO (o clic) justo cuando el aro toca el rombo.
-//    Perfecto / Bien → aguantas en el slam y sube tu combo
-//    Fallo           → te avientan, el sonido se apaga un momento y la letra se borra
-//  La letra se revela estrofa por estrofa y al final aparece el boleto.
-// =====================================================================
-import gsap from "gsap";
-import { RITMO, ANIMACION } from "./config.js";
+//---------------------RITMO — el juego del slam--------------------------
 
-export function crearRitmo({ audio, concierto, empujon }) {
+import gsap from "gsap";
+import { RITMO, ANIMACION, CALOR } from "./config.js";
+
+export function crearRitmo({ audio, concierto, fuego, empujon }) {
   const contenedor = document.getElementById("mt-concierto");
   const aro = document.getElementById("mt-golpe-aro");
   const indicador = document.getElementById("mt-golpe");
@@ -39,6 +33,7 @@ export function crearRitmo({ audio, concierto, empujon }) {
   let juzgados;               // golpes que ya se calificaron (para no contar dos veces)
   let ultimoRevisado;         // último golpe que revisamos por si nadie lo presionó
   let estrofaActual;
+  let rachaPerfectos = 0;     // perfectos seguidos: aviva el fuego
   let marcasCalibrar = [];    // segundos en los que presionaste (modo calibrar)
 
   gsap.set(estrofas.map((e) => e.el), { autoAlpha: 0 });
@@ -50,15 +45,17 @@ export function crearRitmo({ audio, concierto, empujon }) {
   }
 
 
-  // --------empezar---------- 
+  // -----------------empezar----------------
   function empezar() {
     estadisticas = { perfectos: 0, bien: 0, fallos: 0, combo: 0, mejorCombo: 0 };
     juzgados = new Set();
     ultimoRevisado = -1;
     estrofaActual = -1;
+    rachaPerfectos = 0;
     marcasCalibrar = [];
     textoCombo.textContent = "";
     gsap.set(estrofas.map((e) => e.el), { autoAlpha: 0 });
+    calentar(0);
 
     activo = true;
     contenedor.classList.add("is-activo");
@@ -70,7 +67,7 @@ export function crearRitmo({ audio, concierto, empujon }) {
   }
 
 
-  //--------presionar (espacio o clic)----------
+  // -------------- presionar (espacio o clic) ------------------------
   function presionar() {
     if (!activo) return;
     const t = audio.tiempoConcierto();
@@ -105,13 +102,37 @@ export function crearRitmo({ audio, concierto, empujon }) {
     else acierto("Bien", false);
   }
 
+
+  // ------------- calor: el fuego sigue la racha de perfectos ---------------
+  function calentar(nivel, duracion = 0.6) {
+    fuego.avivar(nivel, duracion);
+    concierto.avivar(nivel, duracion);
+  }
+
+
   function acierto(texto, perfecto) {
     if (perfecto) estadisticas.perfectos++;
     else estadisticas.bien++;
     estadisticas.combo++;
     estadisticas.mejorCombo = Math.max(estadisticas.mejorCombo, estadisticas.combo);
 
-    mostrarVeredicto(texto, perfecto ? "is-perfecto" : "is-bien");
+    // Racha de perfectos → el fuego crece. "Bien" no la rompe, pero tampoco la sube.
+    let hito = false;
+    if (perfecto) {
+      rachaPerfectos++;
+      calentar(Math.min(rachaPerfectos / CALOR.perfectosParaMaximo, 1));
+      hito = rachaPerfectos % CALOR.hito === 0;
+    }
+
+    if (hito) {
+      // Cada CALOR.hito perfectos seguidos: estallido de fuego
+      mostrarVeredicto("¡En llamas!", "is-perfecto");
+      fuego.estallido();
+      concierto.pirotecnia();
+    } else {
+      mostrarVeredicto(texto, perfecto ? "is-perfecto" : "is-bien");
+      if (estadisticas.combo % 8 === 0) concierto.pirotecnia();   // cada 8 seguidos: pirotecnia
+    }
     mostrarCombo();
 
     // La cámara recibe el empujón y regresa rebotando
@@ -122,12 +143,13 @@ export function crearRitmo({ audio, concierto, empujon }) {
 
     concierto.empujar();
     audio.golpe();
-    if (estadisticas.combo % 8 === 0) concierto.pirotecnia();   // cada 8 seguidos: pirotecnia
   }
 
   function fallo(texto) {
     estadisticas.fallos++;
     estadisticas.combo = 0;
+    rachaPerfectos = 0;
+    calentar(0, 1.2);    // el fuego se calma poco a poco
     mostrarVeredicto(texto, "is-fallo");
     mostrarCombo();
 
@@ -138,7 +160,7 @@ export function crearRitmo({ audio, concierto, empujon }) {
       { x: 0, y: 0, rz: 0, duration: ANIMACION.tropiezo.duracion, ease: ANIMACION.tropiezo.ease, overwrite: true });
 
     audio.fallo();
-    letra.classList.add("is-perdida");                          // la letra se borra un momento
+    letra.classList.add("is-perdida");   // la letra se borra un momento
     gsap.delayedCall(0.6, () => letra.classList.remove("is-perdida"));
   }
 
@@ -161,7 +183,7 @@ export function crearRitmo({ audio, concierto, empujon }) {
   }
 
 
-  // ---------------------------------------------------------------- letra
+  // ------------- letra ---------------
   function cambiarEstrofa(indice) {
     const anterior = estrofas[estrofaActual];
     const nueva = estrofas[indice];
@@ -182,12 +204,13 @@ export function crearRitmo({ audio, concierto, empujon }) {
   }
 
 
-  // ---------------------------------------------------------------- final: el boleto
+  // ------------- final: ticket ---------------
   function terminar() {
     activo = false;
     contenedor.classList.remove("is-activo");
     contenedor.setAttribute("aria-hidden", "true");
     audio.detenerConcierto();                                   // la canción se desvanece
+    calentar(0, 1.5);                                           // el fuego se apaga al final
 
     const { perfectos, bien, fallos, mejorCombo } = estadisticas;
     const total = perfectos + bien + fallos;
@@ -216,21 +239,20 @@ export function crearRitmo({ audio, concierto, empujon }) {
   });
 
 
-  // ---------------------------------------------------------------- entradas
+  // ---------------- entradas -----------------
   window.addEventListener("keydown", (evento) => {
     if (evento.code !== "Space") return;
     evento.preventDefault();
-    if (!evento.repeat) presionar();                            // dejarla presionada no cuenta
+    if (!evento.repeat) presionar();    // dejarla presionada no cuenta
   });
 
   window.addEventListener("pointerdown", (evento) => {
-    if (evento.target.closest("button, input, a")) return;      // los botones no cuentan como golpe
+    if (evento.target.closest("button, input, a")) return;  // los botones no cuentan como golpe
     presionar();
   });
 
 
-  // ---------------------------------------------------------------- cada cuadro
-  // Regresa la fase del tiempo musical (0 a 1) y un pulso para que la escena se mueva con la música
+  // ----------------- cada cuadro ---------------------
   function actualizar(tiempoEscena) {
     if (!activo) {
       return { fase: (tiempoEscena / segundosPorTiempo) % 1, pulso: 0.2 };

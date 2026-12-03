@@ -1,5 +1,4 @@
-// =====================================================================
-//  MAIN — junta todas las piezas y corre el loop de animación
+// ----------------------- MAIN — junta todas las piezas y corre el loop de animación --------------------------
 //
 //  Mapa del proyecto (para encontrar las cosas rápido):
 //    config.js            → rutas, colores, cámaras, RITMO, SCROLL, MODELOS, animaciones
@@ -11,7 +10,7 @@
 //    transicion.js        → Postal → Entrar → scroll quema la carta → Concierto (GSAP)
 //    ritmo.js             → el juego del slam, la letra y el boleto final
 //    audio.js             → música, efectos y mute
-// =====================================================================
+
 import "./estilos/main.css";
 import * as THREE from "three";
 import { renderer, escena, camara, camaraEstado } from "./escena/base.js";
@@ -31,13 +30,12 @@ const barraScroll = document.getElementById("mt-scroll-barra");
 // El empujón del slam: GSAP lo mueve y se suma a la posición de la cámara
 const empujon = { x: 0, y: 0, z: 0, rz: 0 };
 
-// ---------------------------------------------------------------- piezas
+// ---------- piezas ------------
 const carta = crearCarta(escena);
 const fuego = crearFuego();
 const concierto = crearConcierto(escena);
 const audio = crearAudio();
-const ritmo = crearRitmo({ audio, concierto, empujon });
-
+const ritmo = crearRitmo({ audio, concierto, fuego, empujon });
 const transicion = crearTransicion({
   postal,
   pista: pistaScroll,
@@ -52,7 +50,7 @@ const transicion = crearTransicion({
   },
 });
 
-// ---------------------------------------------------------------- Entrar (clic o Enter)
+// ----------- Entrar (clic o Enter) --------------
 let entro = false;
 function alEntrar() {
   if (entro) return;
@@ -66,7 +64,7 @@ window.addEventListener("keydown", (evento) => {
   if (evento.key === "Enter") alEntrar();
 });
 
-// ---------------------------------------------------------------- mouse
+// ------------- mouse ---------------
 const mouse = { x: 0, y: 0 };            // -1 a 1
 const mouseSuave = { x: 0, y: 0 };
 
@@ -75,7 +73,7 @@ window.addEventListener("pointermove", (evento) => {
   mouse.y = -(evento.clientY / window.innerHeight) * 2 + 1;
 });
 
-// ---------------------------------------------------------------- loop
+// --------------- loop --------------
 const objetivo = new THREE.Vector3();
 let anterior = performance.now();
 let tiempo = 0;

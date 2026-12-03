@@ -1,6 +1,5 @@
-// =====================================================================
 //  TEXTURAS — carga imágenes; si no existen, dibuja un placeholder
-// =====================================================================
+
 import * as THREE from "three";
 
 const cargador = new THREE.TextureLoader();
@@ -32,7 +31,7 @@ export function dibujarPentagrama(ctx, cx, cy, radio, color, grosor) {
 
   ctx.beginPath();
   for (let i = 0; i <= 5; i++) {
-    const punta = (i * 2) % 5;                                    // unir cada 2 puntas = estrella
+    const punta = (i * 2) % 5;     // unir cada 2 puntas = estrella
     const angulo = -Math.PI / 2 + punta * ((Math.PI * 2) / 5);
     const x = cx + Math.cos(angulo) * radio;
     const y = cy + Math.sin(angulo) * radio;

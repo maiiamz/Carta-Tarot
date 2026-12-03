@@ -1,6 +1,4 @@
-// =====================================================================
-//  SHADERS (GLSL) — el fuego y la carta que se quema
-// =====================================================================
+// ------------------------- SHADERS (GLSL) — el fuego y la carta que se quema --------------------------
 
 // Ruido: da la forma irregular a las llamas y a la quemadura
 const RUIDO = /* glsl */`

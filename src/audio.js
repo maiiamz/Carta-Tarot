@@ -1,14 +1,5 @@
-// =====================================================================
-//  AUDIO — música, efectos (SFX) y mute
-//  Todo pasa por Web Audio: el mute hace un fade y no truena ("pop").
-//  Se desbloquea al hacer clic en "Entrar".
-//
-//  La canción suena desde RITMO.inicioCancion hasta RITMO.finCancion
-//  (config.js), así no hace falta cortar el mp3.
-//
-//  Si todavía no hay canción en public/audio/, suena una batería guía
-//  generada con código al mismo bpm, para poder probar el juego.
-// =====================================================================
+//-------------------------- AUDIO — música, efectos (SFX) y mute ------------------------------------
+
 import { RUTAS, RITMO } from "./config.js";
 
 export function crearAudio() {
@@ -38,7 +29,7 @@ export function crearAudio() {
     console.warn(`No se encontró "${RUTAS.musica}" — suena una batería guía. Pon tu canción en public${RUTAS.musica}.`);
   });
 
-  // ---------------------------------------------------------------- iniciar (clic en Entrar)
+  // -------- iniciar (clic en Entrar)----------------
   function iniciar() {
     if (ctx) return;
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -66,7 +57,7 @@ export function crearAudio() {
     sonidoFuego = crearSonidoFuego(ctx, maestro, ruido);
   }
 
-  // ---------------------------------------------------------------- concierto
+  // ------------ concierto ---------------------
   function empezarConcierto() {
     if (!ctx) iniciar();
     enConcierto = true;
@@ -133,10 +124,10 @@ export function crearAudio() {
     filtro.frequency.setTargetAtTime(20000, ahora + 0.2, 0.25);
   }
 
-  // ---------------------------------------------------------------- batería guía (sin canción)
+  // ---------------- batería guía (sin canción) ------------------------
   function programarBateria() {
     const segundosPorTiempo = 60 / RITMO.bpm;
-    const paso = segundosPorTiempo / 2;                     // corcheas
+    const paso = segundosPorTiempo / 2;        // corcheas
     while (siguienteBateria < tiempoConcierto() + 0.15) {
       const cuando = inicio + siguienteBateria;
       const indice = Math.round(siguienteBateria / paso);
@@ -147,7 +138,7 @@ export function crearAudio() {
         if (enTiempo && numeroTiempo % 2 === 0) tocar(bombo, cuando);
         if (enTiempo && numeroTiempo % 2 === 1) tocar(tarola, cuando);
       }
-      tocar(platillo, cuando);                              // antes del desfase solo suena el platillo (cuenta)
+      tocar(platillo, cuando);           // antes del desfase solo suena el platillo (cuenta)
       siguienteBateria += paso;
     }
   }
@@ -156,14 +147,14 @@ export function crearAudio() {
     instrumento(ctx, gananciaMusica, ruido, Math.max(cuando, ctx.currentTime));
   }
 
-  // ---------------------------------------------------------------- cada cuadro
+  // ----------- cada cuadro -------------
   function actualizar(nivelFuego, dt) {
     if (!ctx) return;
     sonidoFuego.actualizar(nivelFuego, dt);
     if (enConcierto && !usarMusica && tiempoConcierto() < duracion()) programarBateria();
   }
 
-  // ---------------------------------------------------------------- mute y volumen
+  // ------------ mute y volumen ---------------
   function cambiarMute() {
     silenciado = !silenciado;
     botonMute.textContent = silenciado ? "Sonido OFF" : "Sonido ON";
@@ -186,7 +177,7 @@ export function crearAudio() {
 
 
 // =====================================================================
-//  Sonidos generados con código
+//  Sonidos generados con código (CLAUDE)
 // =====================================================================
 function crearRuido(ctx) {
   const largo = ctx.sampleRate * 2;
