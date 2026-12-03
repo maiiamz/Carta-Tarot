@@ -1,7 +1,5 @@
-// =====================================================================
-//  CONCIERTO — lo que aparece detrás del fuego (momento 3)
+//---------CONCIERTO — lo que aparece detrás del fuego (momento 3)--------
 //  Escenario, luces, banda, instrumentos importados (.glb) y público
-// =====================================================================
 import * as THREE from "three";
 import gsap from "gsap";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -32,7 +30,7 @@ export function crearConcierto(escena) {
     { x: 0,    color: "#ffd7b0" },
     { x: 3.5,  color: COLORES.naranja },
   ].map(({ x, color }) => {
-    const foco = new THREE.SpotLight(color, 0, 30, 0.5, 0.6, 1.2);
+    const foco = new THREE.SpotLight(color, 0, 30, 0.5, 0.6, 1.2); //color, intensidad, distancia, ángulo, penumbra, decay
     foco.position.set(x, 8, -6);
     foco.target.position.set(x * 0.7, 1, -9);
     grupo.add(foco, foco.target);
@@ -40,12 +38,12 @@ export function crearConcierto(escena) {
   });
 
   // Luz sobre el público
-  const luzPublico = new THREE.PointLight(COLORES.naranja, 14, 18, 1.3);
+  const luzPublico = new THREE.PointLight(COLORES.naranja, 14, 18, 1.3); //color, intensidad, distancia, decay
   luzPublico.position.set(0, 5, 1);
   grupo.add(luzPublico);
 
   // Contraluz de la banda
-  const contraluz = new THREE.PointLight(COLORES.rojo, 30, 14, 1.3);
+  const contraluz = new THREE.PointLight(COLORES.rojo, 30, 14, 1.3); //color, intensidad, distancia, decay
   contraluz.position.set(0, 4, -11);
   grupo.add(contraluz);
 
@@ -70,7 +68,7 @@ export function crearConcierto(escena) {
   const ctx = lienzo.getContext("2d");
   ctx.shadowColor = "#ff3a10";
   ctx.shadowBlur = 30;
-  dibujarPentagrama(ctx, 512, 512, 380, "#ff3a10", 14);
+  dibujarPentagrama(ctx, 512, 512, 380, "#ff3a10", 14); //papel, x, y, radio, color, grosor
   const pentagrama = new THREE.Mesh(
     new THREE.PlaneGeometry(7, 7),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lienzo), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })

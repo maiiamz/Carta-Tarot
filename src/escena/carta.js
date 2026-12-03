@@ -1,6 +1,4 @@
-// =====================================================================
-//  CARTA — flota, sigue al mouse y se quema (uQuema de 0 a 1)
-// =====================================================================
+//-----------CARTA — flota, sigue al mouse y se quema (uQuema de 0 a 1)---------
 import * as THREE from "three";
 import { RUTAS, CARTA } from "../config.js";
 import { VERTEX, CARTA_FRAGMENT } from "./shaders.js";

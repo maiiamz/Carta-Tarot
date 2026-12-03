@@ -50,7 +50,7 @@ export function crearRitmo({ audio, concierto, empujon }) {
   }
 
 
-  // ---------------------------------------------------------------- empezar
+  // --------empezar---------- 
   function empezar() {
     estadisticas = { perfectos: 0, bien: 0, fallos: 0, combo: 0, mejorCombo: 0 };
     juzgados = new Set();
@@ -70,7 +70,7 @@ export function crearRitmo({ audio, concierto, empujon }) {
   }
 
 
-  // ---------------------------------------------------------------- presionar (espacio o clic)
+  //--------presionar (espacio o clic)----------
   function presionar() {
     if (!activo) return;
     const t = audio.tiempoConcierto();

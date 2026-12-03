@@ -1,8 +1,11 @@
 // =====================================================================
 //  FUEGO — capa que cubre la pantalla (encima de la escena) + brasas
+//  Durante el concierto, avivar() lo hace crecer con tu racha de perfectos
+//  y estallido() le da un golpe de brillo en cada hito.
 // =====================================================================
 import * as THREE from "three";
-import { FUEGO } from "../config.js";
+import gsap from "gsap";
+import { FUEGO, CALOR } from "../config.js";
 import { VERTEX, FUEGO_FRAGMENT } from "./shaders.js";
 import { alRedimensionar } from "./base.js";
 
@@ -47,7 +50,7 @@ export function crearFuego() {
   }
   const geometria = new THREE.BufferGeometry();
   geometria.setAttribute("position", new THREE.BufferAttribute(posiciones, 3));
-  escena.add(new THREE.Points(geometria, new THREE.PointsMaterial({
+  const materialBrasas = new THREE.PointsMaterial({
     color: "#ff8a2a",
     size: 3,
     sizeAttenuation: false,
@@ -55,13 +58,49 @@ export function crearFuego() {
     opacity: 0.85,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-  })));
+  });
+  escena.add(new THREE.Points(geometria, materialBrasas));
 
+
+  // ---------------------------------------------------------------- calor (racha de perfectos)
+  // nivelCalor: 0 = fuego normal del concierto, 1 = fuego al máximo
+  let nivelCalor = 0;
+  let calorSuave = 0;               // para que las brasas aceleren poco a poco
+
+  const alturaPara = (nivel) => gsap.utils.interpolate(FUEGO.concierto, CALOR.fuegoAltura, nivel);
+  const intensidadPara = (nivel) => gsap.utils.interpolate(1, CALOR.fuegoIntensidad, nivel);
+
+  // Sube o baja el fuego a un nivel (0 a 1)
+  function avivar(nivel, duracion = 0.6) {
+    nivelCalor = nivel;
+    const ease = nivel > 0 ? "power2.out" : "power2.inOut";    // sube rápido, se apaga suave
+    gsap.to(material.uniforms.uAltura, { value: alturaPara(nivel), duration: duracion, ease, overwrite: true });
+    gsap.to(material.uniforms.uIntensidad, { value: intensidadPara(nivel), duration: duracion, ease, overwrite: true });
+  }
+
+  // Golpe de brillo: el fuego salta y regresa a su nivel actual
+  function estallido() {
+    gsap.fromTo(material.uniforms.uAltura,
+      { value: alturaPara(nivelCalor) + 0.35 },
+      { value: alturaPara(nivelCalor), duration: 1.2, ease: "power3.out", overwrite: true });
+    gsap.fromTo(material.uniforms.uIntensidad,
+      { value: CALOR.fuegoIntensidad + 0.6 },
+      { value: intensidadPara(nivelCalor), duration: 1.2, ease: "power3.out", overwrite: true });
+  }
+
+
+  // ---------------------------------------------------------------- cada cuadro
   function actualizar(dt, tiempo) {
     material.uniforms.uTiempo.value = tiempo;
 
+    // Con más calor, las brasas suben más rápido y brillan más
+    calorSuave += (nivelCalor - calorSuave) * 0.05;
+    const aceleracion = 1 + calorSuave * 2;
+    materialBrasas.opacity = 0.85 + calorSuave * 0.15;
+    materialBrasas.size = 3 + calorSuave * 2;
+
     brasas.forEach((b, i) => {
-      b.y += b.velocidad * dt;
+      b.y += b.velocidad * aceleracion * dt;
       b.x += Math.sin(tiempo * 2 + b.fase) * 0.0015;
       if (b.y > 1.1) {
         b.y = -1.05;
@@ -78,5 +117,5 @@ export function crearFuego() {
     return THREE.MathUtils.clamp(material.uniforms.uAltura.value / 1.2, 0.15, 1);
   }
 
-  return { escena, camara, uniforms: material.uniforms, actualizar, nivel };
+  return { escena, camara, uniforms: material.uniforms, actualizar, nivel, avivar, estallido };
 }

@@ -1,15 +1,12 @@
-// =====================================================================
-//  CONFIG — todo lo que vas a querer cambiar está en este archivo
-// =====================================================================
+//--------------CONFIG---------------
 
-// Archivos dentro de public/
 // Archivos dentro de public/
 export const RUTAS = {
-  carta: "/img/tarot.png",            // tu carta (una sola capa)
-  musica: "/audio/blind-korn.mp3",        // Blind — Korn (.mp3 o .m4a, nunca .wav)
+  carta: "/img/tarot.png",            
+  musica: "/audio/blind-korn.mp3",        
 };
 
-// Paleta del sistema visual (la misma en CSS: src/estilos/main.css)
+// Colores
 export const COLORES = {
   negro: "#050303",
   niebla: "#0a0302",
@@ -18,19 +15,19 @@ export const COLORES = {
   hueso: "#efe4d2",
 };
 
-// ---------------------------------------------------------------- momento 1: postal
+// Momento 1 - Postal
 export const CARTA = {
-  altura: 2.0,                        // alto de la carta en unidades 3D
+  altura: 2.0,                        
   posicion: { x: 0, y: 1.85, z: 10 },
-  giro: { x: 16, y: 24 },             // grados que gira siguiendo al mouse
-};
+  giro: { x: 5, y: 20}, 
+}
 
 export const CAMARA_INICIO = {
   x: 0, y: 1.7, z: 14,                // dónde está la cámara
   mx: 0, my: 1.7, mz: 10,             // a dónde mira
 };
 
-// ---------------------------------------------------------------- momento 3: el concierto
+// Momento 3 - Concierto
 // Dónde queda la cámara: en medio del público, mirando al escenario
 export const CAMARA_SLAM = {
   x: 0, y: 2.25, z: 3.5,
@@ -38,22 +35,13 @@ export const CAMARA_SLAM = {
 };
 
 // El ritmo del slam — Blind (Korn), alrededor de 92 bpm
-//   inicioCancion → segundo del mp3 donde empieza a sonar (0 = desde el principio)
-//   finCancion    → segundo del mp3 donde termina el concierto (null = hasta el final)
-//   bpm           → tempo de la canción
-//   desfase       → segundos desde inicioCancion hasta el primer golpe del slam
-//   cadaCuantos   → 1 = un golpe en cada tiempo, 2 = cada dos tiempos (más fácil)
-//   calibrar      → true = la consola (F12) dice en qué segundo presionas espacio.
-//                   Úsalo para medir el desfase y los data-tiempo de la letra. Regrésalo a false al final.
-//
-//   OJO: el desfase y los data-tiempo de la letra se cuentan desde inicioCancion, no desde el 0 del mp3.
 export const RITMO = {
-  inicioCancion: 83, //minuto 1:23
-  finCancion: 215, //minuto 3:35
-  bpm: 92,
-  desfase: 4.70,
-  cadaCuantos: 2,
-  calibrar: false,
+  inicioCancion: 83, // minuto 1:23 - segundo del mp3 donde empieza a sonar 
+  finCancion: 215, // minuto 3:35 - segundo del mp3 donde termina el concierto 
+  bpm: 92, // tempo de la canción
+  desfase: 4.20, // segundos desde inicioCancion hasta el primer golpe del slam
+  cadaCuantos: 2, // 1 = un golpe en cada tiempo, 2 = cada dos tiempos
+  calibrar: false,// true = la consola (F12) dice en qué segundo presionas espacio.
   ventanaPerfecto: 0.08,              // segundos de margen para "Perfecto"
   ventanaBien: 0.17,                  // segundos de margen para "Bien"
   duracionSinMusica: 60,              // si todavía no hay canción, el concierto dura esto
@@ -84,31 +72,20 @@ export const ANIMACION = {
   boleto: { duracion: 1.1, ease: "expo.out" },
 };
 
-// ---------------------------------------------------------------- momento 2: quemar la carta con scroll
-//   rueda     → cuánto se quema por cada pixel de la rueda del mouse
-//   tecla     → cuánto se quema con cada flecha ↓ (↑ regresa)
-//   tactil    → cuánto se quema al deslizar el dedo (celular)
-//   suavizado → 0 a 1: qué tan rápido alcanza la carta a tu scroll (más bajo = más suave)
+// Momento 2 - Fuego
 export const SCROLL = {
-  rueda: 0.0007,
-  tecla: 0.08,
-  tactil: 0.0025,
-  suavizado: 0.08,
+  rueda: 0.0007, //   rueda     → cuánto se quema por cada pixel de la rueda del mouse
+  tecla: 0.08, //   tecla     → cuánto se quema con cada flecha ↓ (↑ regresa)
+  tactil: 0.0025, //   tactil    → cuánto se quema al deslizar el dedo (celular)
+  suavizado: 0.08, //   suavizado → 0 a 1: qué tan rápido alcanza la carta a tu scroll (más bajo = más suave)
 };
 
-// ---------------------------------------------------------------- modelos 3D de la banda (public/models/)
-// Si falta un archivo, aparece un placeholder low-poly en su lugar.
-//   ruta     → el archivo .glb
-//   musico   → quién lo sostiene ("guitarrista", "bajista"). null = va en el escenario
-//   tamano   → medida del lado más largo del modelo, en unidades 3D (1 ≈ 1 metro)
-//   posicion → si lo sostiene un músico, es relativa a él (y = altura de la cadera)
-//              si va en el escenario, es la posición en la escena (el piso del escenario está en y = 1)
-//   rotacion → grados en x, y, z para acomodarlo según cómo venga el modelo
+// Modelos 3D
 export const MODELOS = {
   guitarra: {
     ruta: "/models/guitar.glb",
     musico: "guitarrista",
-    tamano: 1.0,
+    tamano: 1.0, //   tamano   → medida del lado más largo del modelo, en unidades 3D (1 ≈ 1 metro)
     posicion: { x: 0.1, y: 0.9, z: 0.4 },
     rotacion: { x: 0, y: 0, z: 30 },
   },
@@ -133,4 +110,13 @@ export const MODELOS = {
     posicion: { x: -4.3, y: 1, z: -11 },
     rotacion: { x: 0, y: 0, z: 0 },
   },
+};
+
+// Fuego responsivo
+export const CALOR = {
+  perfectosParaMaximo: 10,// perfectos seguidos para llegar al fuego más intenso
+  hito: 5, // cada cuántos perfectos seguidos hay un estallido
+  fuegoAltura: 0.25, //altura máxima del borde de fuego
+  fuegoIntensidad: 1.7, // brillo máximo del fuego (1 = normal)
+  columnasAltura: 0.6, // altura máxima de las columnas de pirotecnia en reposo (empiezan en 0.3)
 };

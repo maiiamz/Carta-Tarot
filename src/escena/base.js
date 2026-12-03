@@ -1,6 +1,4 @@
-// =====================================================================
-//  BASE — renderer, escena, cámara y tamaño de ventana
-// =====================================================================
+// ----------BASE — renderer, escena, cámara y tamaño de ventana----------
 import * as THREE from "three";
 import { COLORES, CAMARA_INICIO } from "../config.js";
 
@@ -10,7 +8,7 @@ export const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: tru
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.autoClear = false;                     // dibujamos 2 capas: la escena y el fuego encima
+renderer.autoClear = false; // dibujamos 2 capas: la escena y el fuego encima
 renderer.setClearColor(COLORES.negro);
 
 // Una sola escena: la carta y el escenario viven aquí juntos
