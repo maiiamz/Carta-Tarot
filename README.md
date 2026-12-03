@@ -41,3 +41,36 @@ Rammstein
 
 SFX: 
 Fuego
+
+## Bitácora de IA
+
+Herramienta: Claude (Anthropic).
+
+| Fecha | Qué consulté | Qué acepté | Qué descarté y por qué |
+|---|---|---|---|
+| 28/11 | Planeación a partir de mi storyboard | La estructura en tres momentos | — |
+| 01/12 | Primera versión completa | La carta en 3D y el fuego | — |
+| 02/12 | Revisión contra la rúbrica | Empezar desde 0 | Los 5 objetos con nota y el playlist, porque repetían la mecánica del ejemplo de nu-metal |
+| 02/12 | Esqueleto separado en archivos | La división en archivos y la transición de fuego | Los capítulos narrados: preferí que la carta contara un momento, no una trama |
+| 02/12 | Concierto con slam de ritmo (idea mía) | El juego de ritmo, el público con instancing, la letra que se revela y el boleto | La versión con 5 objetos clicables |
+| 03/12 | Errores de instalación (GSAP) y carga de la carta en PNG | La ruta en `config.js` y la transparencia en el shader | — |
+| 03/12 | Ajustar la canción sin editar el mp3 | `inicioCancion` / `finCancion` desde el código y el modo calibrar para medir bpm y tiempos | Cortar el mp3 en Audacity, por falta de tiempo |
+| 03/12 | Quemar la carta con scroll y los 4 modelos de la banda | La timeline pausada que mueve el scroll y los modelos configurables en `MODELOS` | Que el scroll también hiciera la caída: la dejé automática |
+| 03/12 | Tipografías de Adobe Fonts (Kyrios y Gothiks) | Las variables de peso en `:root` y Space Mono para la interfaz | La itálica en la letra, porque Gothiks Light no la tiene |
+
+
+##Créditos
+Korn - Blind del album *Korn* (1994) - https://youtu.be/SGK00Q7xx-s?si=vN_6bt90neoEskek
+© 1994 Immortal Records / Epic Records. Todos los derechos reservados. No es de licencia libre: se usa solo con fines educativos, en un proyecto escolar sin distribución comercial.
+
+Bass Guitar - Zsky (Dec 1, 2022) - https://poly.pizza/m/ByBoHTCdYZ
+Creative Commons Attribution
+
+Drum Set - Zsky (Dec 1, 2022) - https://poly.pizza/m/qWU9Q4flfQ
+Creative Commons Attribution
+
+Electric guitar - jeremy (Oct 21, 2017) - https://poly.pizza/m/0hg94uOO-sS
+Creative Commons Attribution
+
+Guitar Amp - Poly by Google (Oct 10, 2017) - https://poly.pizza/m/3FiWjHDj0Zf
+Creative Commons Attribution
