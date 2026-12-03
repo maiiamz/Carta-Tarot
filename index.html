@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta Trot - Metal</title>
+
+    <!-- Tipografías: 3 familias, cada una con un rol
+       Kyrios Display → títulos             (Adobe Fonts)
+       Gothiks Light  → texto de lectura    (Adobe Fonts)
+       Space Mono     → detalles e interfaz (Google Fonts) -->
+  <link rel="stylesheet" href="https://use.typekit.net/pbu7lrv.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Todo vive dentro de #mt (prefijo "mt-" = metal tarot, para no chocar con las otras cartas) -->
+  <div class="mt" id="mt">
+
+    <!-- La escena 3D: carta, fuego y concierto están en el MISMO lienzo -->
+    <canvas class="mt-lienzo" id="mt-lienzo"></canvas>
+
+
+    <!-- ===================== MOMENTO 1 · POSTAL ===================== -->
+    <header class="mt-postal" id="mt-postal">
+      <p class="mt-detalle mt-postal__arriba">Arcano XV · Metal</p>
+
+      <div class="mt-postal__abajo">
+        <button class="mt-entrar" id="mt-entrar" type="button">Entrar</button>
+        <p class="mt-detalle mt-postal__pista">Mueve el mouse · Enter para entrar</p>
+      </div>
+    </header>
+
+    <!-- ===================== MOMENTO 2 · QUEMAR CON SCROLL ===================== -->
+    <div class="mt-scroll" id="mt-scroll" aria-hidden="true">
+      <p class="mt-detalle mt-scroll__texto">Haz scroll para quemar la carta</p>
+      <span class="mt-scroll__riel"><span class="mt-scroll__barra" id="mt-scroll-barra"></span></span>
+      <p class="mt-detalle mt-scroll__pista">Rueda del mouse · Flechas ↑ ↓</p>
+    </div>
+
+    <!-- ===================== MOMENTO 3 · EL CONCIERTO ===================== -->
+    <main class="mt-concierto" id="mt-concierto" aria-hidden="true">
+
+      <!-- Cartel: dónde estamos -->
+      <header class="mt-cartel">
+        <p class="mt-detalle mt-cartel__kicker">En vivo · Esta noche</p>
+        <h1 class="mt-cartel__titulo">KORN</h1>
+        <p class="mt-detalle mt-cartel__lugar">Palacio de los Deportes · CDMX</p>
+      </header>
+
+      <!-- La letra se revela estrofa por estrofa.
+           data-tiempo = segundo de la canción en el que aparece esa estrofa.
+           Reemplaza el texto con la letra de tu canción (o un texto tuyo). -->
+      <section class="mt-letra" id="mt-letra" aria-live="polite">
+        <div class="mt-estrofa" data-tiempo="4">
+          <p>There's a place inside my mind, a place I like to hide</p>
+          <p>You don't know the chances, what if I should die?</p>
+          <p>A place inside my brain, another kind of pain</p>
+          <p>You don't know the chances, I'm so blind!</p>
+        </div>
+        <div class="mt-estrofa mt-estrofa--coro" data-tiempo="18">
+          <p>Aquí va el coro</p>
+          <p>Más grande, más fuerte</p>
+        </div>
+        <div class="mt-estrofa" data-tiempo="32">
+          <p>Segunda estrofa</p>
+          <p>La gente empuja</p>
+          <p>Tú aguantas</p>
+        </div>
+        <div class="mt-estrofa mt-estrofa--grito" data-tiempo="46">
+          <p>Breakdown</p>
+        </div>
+      </section>
+
+      <!-- Indicador del golpe: el aro se cierra hacia el centro; presiona cuando toque el rombo -->
+      <div class="mt-golpe" id="mt-golpe" aria-hidden="true">
+        <span class="mt-golpe__aro" id="mt-golpe-aro"></span>
+        <span class="mt-golpe__centro"></span>
+      </div>
+
+      <p class="mt-veredicto" id="mt-veredicto" aria-live="assertive"></p>
+      <p class="mt-combo" id="mt-combo"></p>
+      <p class="mt-detalle mt-instruccion" id="mt-instruccion">Espacio o clic con cada golpe del slam</p>
+    </main>
+
+
+    <!-- ===================== FINAL · EL BOLETO ===================== -->
+    <aside class="mt-boleto" id="mt-boleto" aria-hidden="true">
+      <div class="mt-boleto__talon">
+        <p class="mt-detalle">Admisión general</p>
+        <p class="mt-detalle">No. 015</p>
+      </div>
+
+      <div class="mt-boleto__cuerpo">
+        <p class="mt-detalle mt-boleto__kicker">KORN · En vivo</p>
+        <h2 class="mt-boleto__titulo" id="mt-boleto-titulo">Sobreviviste el slam</h2>
+        <p class="mt-boleto__texto" id="mt-boleto-texto">
+          La adrenalina nunca es suficiente.
+        </p>
+
+        <dl class="mt-boleto__datos">
+          <div>
+            <dt>Perfectos</dt>
+            <dd id="mt-dato-perfectos">0</dd>
+          </div>
+          <div>
+            <dt>Bien</dt>
+            <dd id="mt-dato-bien">0</dd>
+          </div>
+          <div>
+            <dt>Fallos</dt>
+            <dd id="mt-dato-fallos">0</dd>
+          </div>
+          <div>
+            <dt>Mejor combo</dt>
+            <dd id="mt-dato-combo">0</dd>
+          </div>
+        </dl>
+
+        <button class="mt-boleto__boton" id="mt-otra" type="button">Otra vez al slam</button>
+      </div>
+    </aside>
+
+
+    <!-- Audio: el botón de silencio siempre está visible -->
+    <div class="mt-audio">
+      <button class="mt-audio__mute" id="mt-mute" type="button" aria-pressed="false">Sonido ON</button>
+      <input class="mt-audio__volumen" id="mt-volumen" type="range" min="0" max="1" step="0.01" value="0.8"
+        aria-label="Volumen">
+    </div>
+
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
