@@ -264,7 +264,7 @@ body {
 .mt-estrofa--grito p {
   font-family: var(--mt-f-titulo);
   font-weight: var(--mt-p-titulo-fuerte);
-  font-size: calc(var(--mt-t-titulo) * 1.4);
+  font-size: calc(var(--mt-t-titulo) * 0.5);
   line-height: 0.9;
   letter-spacing: 0;
   text-transform: uppercase;
